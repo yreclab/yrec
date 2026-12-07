@@ -146,6 +146,10 @@ C Determine atmosphere flag, ATM
          ATM='KUR '
       ELSEIF (KTTAU .EQ. 4) THEN
          ATM='ALL '
+C 11/09/26 KC via Claude
+C code changed to label the Kurucz/Castelli atmosphere, as WRTLST does.
+      ELSEIF (KTTAU .EQ. 5) THEN
+         ATM='K/C '
       ENDIF
 C Determine equation of state flag, EOS
       EOS='SAHA  '
