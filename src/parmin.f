@@ -1474,10 +1474,14 @@ C WHERE THE ELEMENTS MASS,X,Z,CORE MASS ARE STORED IN ORDER
   550          FORMAT(/1X,'RUN #',I3,
      1         '   RESCALE & EVOLVE THE INPUT MODEL: "FIRST MODEL".')
             ELSE
-               WRITE(IOWR,451) NKIND
-               WRITE(ISHORT,451) NKIND
-C   551          FORMAT(/1X,'RUN #',I3,
-C      1         '   RESCALE & EVOLVE THE PREVIOUS RUN''S LAST MODEL.')
+C 11/09/26 KC via Claude
+C code changed to print the rescale-and-evolve message, format 551.
+C              WRITE(IOWR,451) NKIND
+C              WRITE(ISHORT,451) NKIND
+               WRITE(IOWR,551) NKIND
+               WRITE(ISHORT,551) NKIND
+  551          FORMAT(/1X,'RUN #',I3,
+     1         '   RESCALE & EVOLVE THE PREVIOUS RUN''S LAST MODEL.')
             END IF
             WRITE(IOWR,452) NMODLS(NKIND),(RESCAL(I,NKIND),I = 1,4)
             WRITE(ISHORT,452) NMODLS(NKIND),
