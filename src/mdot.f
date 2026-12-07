@@ -115,7 +115,14 @@ C TO THE MIDPOINT OF THE BOTTOM SHELL
 C      DMCZT = 10.0D0**HSTOT - HS1(JENV)
       DMCZT = SUMDM
 C COMPUTE MASS OF SURFACE CONVECTION ZONE BELOW FITTING POINT
-      IF(JENV.EQ.M) STOP911
+C 11/09/26 KC via Claude
+C code changed to say why the run stops when there is no surface
+C convection zone.
+C     IF(JENV.EQ.M) STOP911
+      IF(JENV.EQ.M) THEN
+         WRITE(*,*)'MDOT: NO SURFACE CONVECTION ZONE; STOPPED'
+         STOP 911
+      ENDIF
       IF(JENV.GT.1) THEN
          DMCZ = HS1(M) - HS1(JENV)
       ELSE
