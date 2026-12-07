@@ -164,10 +164,19 @@ C     GET IMPROVED GUESSES FOR ALPHA AND X.
          XENV0A(N+1) = RESCAL(2,N+1)
          XENV0A(N+2) = RESCAL(2,N+1)
          XENV0A(N+3) = RESCAL(2,N+1)
-         WRITE(IOWR,*) "New BL, Old BL, Delta BL: ",
-     *       BL, BLP, BL-BLP
-         WRITE(IOWR,*) "New RL, Old RL, Delta RL: ",
-     *       RL, RLP, RL-RLP
+C 11/09/26 KC via Claude
+C code changed to print the previous model's L and R only once there
+C is one.
+C        WRITE(IOWR,*) "New BL, Old BL, Delta BL: ",
+C    *       BL, BLP, BL-BLP
+C        WRITE(IOWR,*) "New RL, Old RL, Delta RL: ",
+C    *       RL, RLP, RL-RLP
+         IF(N.GT.3)THEN
+            WRITE(IOWR,*) "New BL, Old BL, Delta BL: ",
+     *          BL, BLP, BL-BLP
+            WRITE(IOWR,*) "New RL, Old RL, Delta RL: ",
+     *          RL, RLP, RL-RLP
+         ENDIF
          WRITE(IOWR,*) "New X, Old X, DX: ",
      *       RESCAL(2,N+1), RESCAL(2,N-2), DX
          WRITE(IOWR,*) "New A, Old A, DA: ",
