@@ -1244,9 +1244,12 @@ C routines.  See subroutine NEUTR for complete description.
           CALL NEUTRINO(T,D,X,Y,ZC,ZO,SNU,DSNUDT,DSNUDD)
 
 
+C 11/09/26 KC via Claude
+C code changed to keep the neutrino loss's derivatives absolute,
+C d ENU/d ln T and d ENU/d ln rho, as PEP and PET are.
           ENU = -SNU
-          DSNUDT = -DSNUDT*T/ENU
-          DSNUDD = -DSNUDD*D/ENU
+          DSNUDT = -DSNUDT*T
+          DSNUDD = -DSNUDD*D
 
 
           SUM1 = SUM1 + ENU
