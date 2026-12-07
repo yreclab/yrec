@@ -65,7 +65,11 @@ C     DO CONDUCTIVE OPACITY CORRECTION in fully ionized approximation
 c           CONDL = LOG10( (X + 1D0) / 2D0 ) -
 c     *             LOG10( X*CONDX + .5D0*Y*CONDY + .5D0*z*CONDZ)
 
-           QODC = CONDL * (WtH1*QODCX + WtHe4*QODCY + WtOx*QODCZ)
+C 11/09/26 KC via Claude
+C code changed to take the derivative of the harmonic sum: each
+C composition weighted by its share of 1/K, WT*CONDX*K, K = 10**CONDL.
+           QODC = 10.0D0**CONDL*(WtH1*CONDX*QODCX + WtHe4*CONDY*QODCY
+     *            + WtOx*CONDZ*QODCZ)
 c           QODC = 2D0 * CONDL / ( 1D0 + X ) *
 c     *          (X*CONDX*QODCX +.5D0*Y*CONDY*QODCY +.5D0*Z*COBDZ*QODCZ)
 
