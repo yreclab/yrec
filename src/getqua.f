@@ -73,8 +73,12 @@ C
          FMI = DR/DRMI
          FAC = 1.0D0/DR**2
          DRI = 1.0D0/DR/HRU(I)
+C 11/09/26 KC via Claude
+C code changed to take the last term of DRHO at shell I-1, as in
+C DRHOW2.
          DRHO = 0.5D0*(FPL*EXP(CLN*HD(I+1))+(FMI-FPL)*
-     *          EXP(CLN*HD(I))-FMI*EXP(CLN*HD(I)))/DR
+C    *          EXP(CLN*HD(I))-FMI*EXP(CLN*HD(I)))/DR
+     *          EXP(CLN*HD(I))-FMI*EXP(CLN*HD(I-1)))/DR
          A(I) = FMI*(FAC-DRI)
          B(I) = -FAC*(FPL+FMI)+DRI*(FMI-FPL)-6.0D0/HRU(I)**2
      *          -C4PIG*DRHO/HG(I)
