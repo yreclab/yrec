@@ -1074,12 +1074,23 @@ C 4.57 Gyr) and never acted.
           DELTS0 = DELTS
        ENDIF
        IF(IRESCA(NK).NE.2) MODEL = MODEL+1
+C 12/07/26 KC via Claude
+C code changed to flag the last model of the last run for the
+C pulsation model (WRTMOD), by the same tests that end the run below:
+C its model count, its end age, and its central D, X, and Y.
+       LPLAST = NK.EQ.NUMRUN .AND. (MODELN.EQ.NMODLS(NK) .OR.
+     *   (LENDAG(NK) .AND. ((ENDAGE(NK).GT.0.0D0 .AND.
+     *   (ENDAGE(NK)-DAGE*1.0D9).LE.1.0D0) .OR.
+     *   (END_DCEN(NK).GT.0.0D0 .AND. HCOMP(12,1).LT.END_DCEN(NK)) .OR.
+     *   (END_XCEN(NK).GT.0.0D0 .AND. HCOMP(1,1).LT.END_XCEN(NK)) .OR.
+     *   (END_YCEN(NK).GT.0.0D0 .AND. HCOMP(2,1).LT.END_YCEN(NK)))))
 C WRTOUT IS THE OUTPUT DRIVER ROUTINE
        CALL WRTOUT(HCOMP,HD,HL,HP,HR,HS,HS1,HT,LC,M,MODEL,DAGE,
      *        DDAGE,SMASS,TEFFL,BL,GL,LSHELL,JXBEG,JXMID,JXEND,JCORE,
      *        JENV,TLUMX,TRIT,TRIL,PS,TS,RS,CFENV,FTRI,HSTOT,OMEGA,
 C      *        LPUNCH,FP,FT,ETA2,R0,HJM,HI,SJTOT,SKEROT,HS2,NK)  ! KC 2025-05-31
      *        LPUNCH,FP,FT,ETA2,R0,HJM,HI,SJTOT,SKEROT,HS2,CMIXL,XMSOL,COMPMIX)
+       LPLAST = .FALSE.
 
 C MHP 10/24 GENERALIZED STOP CONDITIONS
 C     IF EVOLVING TO A GIVEN AGE AND AGE IS REACHED, KIND CARD IS DONE

@@ -39,6 +39,9 @@ C code changed to convert COMMON/CONSTANTS/ into CONSTANTS_MOD.
 C 10/14/26 MHP via Claude
 C code changed to convert COMMON/IOUNITS/ into IOUNITS_MOD.
       USE IOUNITS_MOD
+C 12/07/26 KC via Claude
+C code changed to read LPLAST from RUNLOOP_MOD.
+      USE RUNLOOP_MOD
 C 10/20/26 MHP via Claude
 C code changed to replace implicit typing with IMPLICIT NONE and
 C explicit declarations.
@@ -250,8 +253,21 @@ C
 C G Somers 11/14 LJOUT (rotation info) block deleted.
 C
       FSI = DEXP(-CLN*STOTAL)
+C 12/07/26 KC via Claude
+C code changed to write the pulsation model once, for the last model of
+C the last run (LPLAST), with every shell: IDM and ID were never set,
+C so each model's header gave 0 shells and none followed.  The envelope
+C and atmosphere pulsation output above is unchanged.
+      IDM = 0
+      IF(LPULSE .AND. LPLAST) THEN
+         IDM = M
+         DO J = 1,M
+            ID(J) = J
+         ENDDO
+      ENDIF
 C DBG PULSE: WRITE HEADER INFORMATION FOR PULSE MODEL
-      IF(LPULSE) THEN
+C     IF(LPULSE) THEN
+      IF(LPULSE .AND. LPLAST) THEN
          RSURFL = 0.5D0*(BL - C4PIL - CSIGL - 4.0D0*TEFFL + CLSUNL)
          TEMPR = RSURFL - CRSUNL
          QSMASS = XMSOL
