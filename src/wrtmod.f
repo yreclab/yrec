@@ -122,14 +122,14 @@ C 10/13/26 MHP via Claude: removed the unused COMMON/QUADD/ declaration
 C (no member referenced here; residue of the obsolete-option removals).
 C G Somers END
 
+C 11/09/26 KC via Claude
+C code changed to comment out the two debugging prints of LSOUND.
       SAVE
 
-         print*,'wrtmod LSOUND 1: ',LSOUND
-
+C        print*,'wrtmod LSOUND 1: ',LSOUND
       IF(LSOUND)THEN
 
-         print*,'wrtmod LSOUND 2: ',LSOUND
-
+C        print*,'wrtmod LSOUND 2: ',LSOUND
 CFD 10/09 Add an extra output to plot the sound speed profile easyly
 C 9/25/26 MHP via Claude
 C code changed to use the managed ISOUND unit (opened once in PARMIN
