@@ -928,7 +928,12 @@ C         XYZ = 99.99D0
          END IF
       ENDIF
 
-      WRITE(ISHORT,215)NOK,NBAD,SDIF,Y(1),(ERRSUM(J),J=1,3)
+C 11/09/26 KC via Claude
+C code changed to write the summary only when the envelope was
+C integrated.
+C     WRITE(ISHORT,215)NOK,NBAD,SDIF,Y(1),(ERRSUM(J),J=1,3)
+      IF(SENV.LE.-1.0D-12) WRITE(ISHORT,215)NOK,NBAD,SDIF,Y(1),
+     *   (ERRSUM(J),J=1,3)
  215  FORMAT(1X,'ENVELOPE INTEGRATION COMPLETE',1X,
      *     'NUMBER OF STEPS ACCEPTED',I5,' REJECTED',
      *     I5/5X,'SENV-LAST M=',1PE22.13,'  LAST M=',E22.13/
