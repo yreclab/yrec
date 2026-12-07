@@ -165,7 +165,10 @@ C  DERIVATIVES OF DP/DR, DRHO/DR
               QPR1 = EXP(CLN*(CGL+HS(I)+HD(I)-2.0D0*HR(I)))
               QDR1 = EXP(CLN*(HD(I)-HP(I)))*PQDP(I)*QPR1
               QPR2 = EXP(CLN*(CGL+HS(I+1)+HD(I+1)-2.0D0*HR(I+1)))
-              QDR2 = EXP(CLN*(HD(I+1)-HP(I+1)))*PQDP(I+1)*QPR1
+C 11/09/26 KC via Claude
+C code changed to use QPR2, the term at shell I+1, in QDR2.
+C             QDR2 = EXP(CLN*(HD(I+1)-HP(I+1)))*PQDP(I+1)*QPR1
+              QDR2 = EXP(CLN*(HD(I+1)-HP(I+1)))*PQDP(I+1)*QPR2
               QQPR = (QPR1-QPR2)/DIVP
               QQDR = (QDR1-QDR2)/DIVR
               WRITE(IMODPT,124)RMID/CRSUN,QPR1,QDR1,QQPR,QQDR
