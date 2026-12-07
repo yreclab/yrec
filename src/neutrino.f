@@ -52,7 +52,11 @@ c..oxygen 16
          xmass(1) = x
          xmass(2) = y
          xmass(3) = zc
-         xmass(4) = zo
+C 11/10/26 KC via Claude
+C code changed to put the metals other than C and O in the oxygen slot,
+C so that the mass fractions sum to one, as AZBAR assumes.
+C        xmass(4) = zo
+         xmass(4) = 1.0d0 - x - y - zc
 
 
        call nulosses(temp,den,snu,xmass,ymass,aion,zion,dsnudt,dsnudd)
