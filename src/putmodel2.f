@@ -23,6 +23,10 @@ C explicit declarations.
       REAL*8 BL,CCCMAX,CFENV,CMIXL,DAGE,DDAGE,FTRI,HCOMP,HD,HL,HP,HR,HS,
      *       HSTOT,HT,OMEGA,PDISK,PS,RS,SMASS,TDISK,TEFFL,TLUMX,TRIL,
      *       TRIT,TS,WMAX
+C 12/07/26 KC via Claude
+C code changed to convert a copy of TLUMX, so that the caller's
+C luminosities stay in solar units.
+      REAL*8 TLUMXO(7)
       INTEGER I,I0,ISHORT,IWRITE,J,JCORE,JENV,M,MODEL
       LOGICAL*4 LC,LDIFY,LDIFZ,LDISK,LEXCOM,LINSTB,LJDOT0,LOVSTC,LOVSTE,
      *       LOVSTM,LPUREZ,LROT,LSEMIC
@@ -89,12 +93,17 @@ C comparing to 10**20, if smaller, multiply by CLSUN
 
       CCCMAX = DMAX1(TLUMX(1),TLUMX(2),TLUMX(3),TLUMX(4),TLUMX(5),
      *     DABS(TLUMX(6)),TLUMX(7))
+      DO J = 1,7
+         TLUMXO(J) = TLUMX(J)
+      ENDDO
       IF(CCCMAX.LE.1.0D20) THEN
        DO J = 1,7
-          TLUMX(J) = TLUMX(J) * CLSUN
+C         TLUMX(J) = TLUMX(J) * CLSUN
+          TLUMXO(J) = TLUMX(J) * CLSUN
          ENDDO
       ENDIF
-      WRITE(IWRITE,40) (TLUMX(J),J=1,7)
+C     WRITE(IWRITE,40) (TLUMX(J),J=1,7)
+      WRITE(IWRITE,40) (TLUMXO(J),J=1,7)
    40 FORMAT('TLUMX',5X,1P7E17.9)
 
 C write ENVELOPE DATA
