@@ -72,9 +72,12 @@ C IF FC = 0, SKIP CALCULATION (NO MIXING).
          GOTO 9999
       ENDIF
 C DETERMINE ALPHA.
+C 11/09/26 KC via Claude
+C code changed to include the factor 1/2 of the comment's
+C ALPHA=1/2 D(LN J/M)/D LN R.
       DO I = IMIN,IMAX
          WM = 0.5D0*(OMEGA(I)+OMEGA(I-1))
-         ALPHA(I) = (OMEGA(I)*HRU(I)**2-OMEGA(I-1)*HRU(I-1)**2)/
+         ALPHA(I) = 0.5D0*(OMEGA(I)*HRU(I)**2-OMEGA(I-1)*HRU(I-1)**2)/
      *              (HRU(I)-HRU(I-1))/(WM*RM(I))
       END DO
 C DETERMINE 2V.
