@@ -323,7 +323,9 @@ C Particle and charge conservation yields:
 C We are seeking the fraction XHP of hydrogen nuclei that are singly ionized,
 C the fraction XHeP of helium huclei that are singly ionized and XHePP, the
 C helium fraction that is doubly ionized.
-      XHP = XTF_HP / (XTF_H2 + XTF_H1 + XTF_HP)
+C 11/09/26 KC via Claude
+C code changed to count the two hydrogen nuclei of each H2 molecule.
+      XHP = XTF_HP / (2D0*XTF_H2 + XTF_H1 + XTF_HP)
       XHeP = XTF_HeP / (XTF_He + XTF_HeP + XTF_HePP)
       XHePP = XTF_HePP / (XTF_He + XTF_HeP + XTF_HePP)
 
