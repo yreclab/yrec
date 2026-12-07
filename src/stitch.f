@@ -216,6 +216,9 @@ C this read ENVR(0).
             DO I=NUMATM,1,-1
 C write out the basic info. Omega and abundances take value of last interior point.
             RAD = DLOG10(DEXP(CLN*RBASE) + ATMOR(I))
+C 11/09/26 KC via Claude
+C code changed to compute the gravity at each atmosphere point.
+            SG = DEXP(CLN*(CGL + HSTOT - 2.0D0*RAD))
             WRITE(ISTOR,62,ADVANCE='no') MODEL,NUMATM-I+M+NUMENV,HSTOT,RAD,B,
      *      ATMOP(I),ATMOT(I),ATMOD(I),OMEGA(M),
      *      .FALSE.,.FALSE.,.FALSE.,.TRUE.,(HCOMP(J,M),J=1,15)
