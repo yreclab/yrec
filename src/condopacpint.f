@@ -97,7 +97,9 @@ C Extrapolate Conductive opacity
            CONDY = 10.0D0**(-CONDYL)
            CONDZ = 10.0D0**(-CONDZL)
 
-           CONDL = LOG10(WtH1*CONDX + WtHe4*CONDY + WtOx*CONDZ)
+C 11/09/26 KC via Claude
+C code changed to give CONDL the sign it has above, log K.
+           CONDL = -LOG10(WtH1*CONDX + WtHe4*CONDY + WtOx*CONDZ)
 c           CONDL = LOG10( (X + 1D0) / 2D0 ) -
 c     *            LOG10( X*CONDX + .5D0*Y*CONDY + .5D0*Z*CONDZ)
 
