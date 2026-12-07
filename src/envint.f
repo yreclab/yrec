@@ -301,11 +301,17 @@ c G Somers 11/14 ADDED I/O FLAG AND CHANGED WRITE OUTS TO .STORE.
          BETA = 1.0D0 - CA3*(T**2)**2/P
          CHRH = 1.0D0/QDP
          CHT = -CHRH*QDT
-         CV = QCPP - EXP(CLN*(PL-DL-TL))*CHT**2/CHRH
-         GAM1 = CHRH*QCPP/CV
+C 11/09/26 KC via Claude
+C code changed to use c_P (QCP), not its derivative QCPP, as the
+C later points do.
+C        CV = QCPP - EXP(CLN*(PL-DL-TL))*CHT**2/CHRH
+C        GAM1 = CHRH*QCPP/CV
+         CV = QCP - EXP(CLN*(PL-DL-TL))*CHT**2/CHRH
+         GAM1 = CHRH*QCP/CV
            IF(.NOT.LSTCH)THEN
              WRITE(ISTOR,20)X0,PL,TL,DL,O,(FXION(I),I=1,3),KSAHA,KATM,
-     *                   GAM1,QDP,QDT,BETA,QCPP,CV
+C    *                   GAM1,QDP,QDT,BETA,QCPP,CV
+     *                   GAM1,QDP,QDT,BETA,QCP,CV
            ENDIF
    10    FORMAT(6X,'TAU',9X,'P',10X,'T',10X,'D',11X,'O',9X,
      *         'HII  HEII HEIII   SAHA   KATM')
