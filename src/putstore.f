@@ -285,7 +285,11 @@ C write column headings for all per shell information
      1'    O17             O18             H2              Li6             Li7',
      1'             Be9           OPAC       GRAV        DELR        DEL      ',
      1'   DELA       V_CONV     GAM1      HII     HEII     HEIII    BETA      ',
-     1'ETA       PPI         PPII       PPIII        CNO         3HE         ',
+C 11/09/26 KC via Claude
+C code changed to name the fifth energy column for the triple-alpha
+C term it holds, as FORMAT 1014 does.
+C    1'ETA       PPI         PPII       PPIII        CNO         3HE         ',
+     1'ETA       PPI         PPII       PPIII        CNO         3ALPHA      ',
      1'E_NUC        E_NEU       E_GRAV          A           RP/RE           FP',
      1'            FT           J/M          MOMENT        DEL_KE       V_ES ',
      1'      V_GSF      V_SS       VTOT   ',/)
