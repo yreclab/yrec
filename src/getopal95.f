@@ -129,6 +129,17 @@ C GET INTERPOLATION FACTORS IN T
          JT = 1
  20      CONTINUE
       ENDIF
+C 12/07/26 KC via Claude
+C code changed to keep the temperature stencil within the rows that
+C hold data: the recent OP tables leave their last rows empty (9.999 at
+C every density), so above the last full row the opacity is now
+C extrapolated in T from the four rows below, instead of interpolated
+C from 9.999. Only in the high-T corner that LL95TBL reads short (its
+C last 13 rows); the low-T, low-RHO corner is handled below.
+      DO WHILE(JT+3.GT.NUMT-13 .AND.
+     *         CAPPA(JX(1,1),JT+3,1).GE.9.9D0)
+         JT = JT - 1
+      END DO
 C T INTERPOLATION FACTORS
       DO I = 1,4
          A(I) = TGR(JT+I-1)
