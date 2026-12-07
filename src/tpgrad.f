@@ -30,7 +30,7 @@ C explicit declarations.
      *       QA1R,QA1T,QA3P,QA3R,QA3T,QACP,QACR,QACT,QAP,QAT,QCP,QCPP,
      *       QCPT,QDDELP,QDDELT,QDELAP,QDELAT,QDP,QDT,QDTP,QDTT,QOD,QOT,
      *       QVP,QVR,QVT,RL,RRR,SL,T,TEFFL,TEMP1,TEMP2,TEMP3,TEMPOP,
-     *       TEMPOT,TEST,TL,V,VD,VEL,VP,VTOL
+     *       TEMPOT,TEST,TL,V,VD,VEL,VP,VTOL,SPFAC,DSPFT
       INTEGER ITER
       LOGICAL*4 LCONV,LDERIV
 
@@ -133,6 +133,15 @@ C convective.
          ENDIF
          DELDEL = DELR/(SPOTF * DEEPX**4.0 + 1.0 - SPOTF) - DELA
       ENDIF
+C 11/10/26 KC via Claude
+C code changed to keep the spot factor S and its derivative d ln S/d ln T
+C (with LSDEPTH, X depends on T), for the derivatives of DELDEL below.
+      SPFAC = 1.0D0
+      DSPFT = 0.0D0
+      IF(SPOTF .NE. 0.00)THEN
+         SPFAC = SPOTF * DEEPX**4.0 + 1.0 - SPOTF
+         IF(LSDEPTH) DSPFT = 4.0D0*SPOTF*DEEPX**3*(1.0D0 - DEEPX)/SPFAC
+      ENDIF
 C G Somers END
       G = DEXP(CLN*(CGL + SL - RL - RL))
       PRESHT = P/(D*G)
@@ -198,8 +207,12 @@ C DERIVATIVES OF CONVECTIVE GRADIENT
        QDELAP = QAP*DELA
        TEMPOT = QOD*QDT + QOT
        TEMPOP = QOD*QDP
-       QDDELT = ((-4.0D0 + TEMPOT)*DELR - QDELAT)/DELDEL
-       QDDELP = ((+1.0D0 + TEMPOP)*DELR - QDELAP)/DELDEL
+C 11/10/26 KC via Claude
+C code changed to differentiate the spotted DELR/S that DELDEL holds.
+C      QDDELT = ((-4.0D0 + TEMPOT)*DELR - QDELAT)/DELDEL
+C      QDDELP = ((+1.0D0 + TEMPOP)*DELR - QDELAP)/DELDEL
+       QDDELT = ((-4.0D0 + TEMPOT - DSPFT)*DELR/SPFAC - QDELAT)/DELDEL
+       QDDELP = ((+1.0D0 + TEMPOP)*DELR/SPFAC - QDELAP)/DELDEL
        TEMP1 = 2.0D0*CMIXL2*PHI2*PHIPHI
        QA1T = TEMPOT*(1D0-TEMP1)-QCPT-0.5D0*(QDT+QDDELT+QDTT/QDT)+3D0
        QA1P = TEMPOP*(1D0-TEMP1)-TEMP1-QCPP-0.5D0
