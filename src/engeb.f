@@ -1252,8 +1252,11 @@ C routines.  See subroutine NEUTR for complete description.
           SUM1 = SUM1 + ENU
 
 
+C 11/09/26 KC via Claude
+C code changed to add the neutrino loss's temperature derivative to
+C PET, not to PEP.
           PEP = PEP + DSNUDD
-          PET = PEP + DSNUDT
+          PET = PET + DSNUDT
 
 
 *****************************************************************
