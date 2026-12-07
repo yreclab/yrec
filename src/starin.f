@@ -512,7 +512,10 @@ c shift data for remaining points by the required number
 C MARCH INWARD IN MASS FROM THE INNERMOST MODEL POINT.
 C ASSUME EPSILON=CONSTANT AND DEL=CONSTANT
           RHOC = HD(1)
-          DEL = (HT(2)-HT(1))/(HP(2)-HP(1))
+C 11/09/26 KC via Claude
+C code changed to take DEL from the first two shifted points, so that
+C it is not 0/0 when MCORE = 1.
+          DEL = (HT(MP1+1)-HT(MP1))/(HP(MP1+1)-HP(MP1))
           HLC = HL(1)
 C MHP 4/12 FACTOR FOR ESTIMATING RHO FROM P AND T
           FACD = HP(MP1)-HD(MP1)-HT(MP1)
