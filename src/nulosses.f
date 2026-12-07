@@ -81,17 +81,22 @@ c..mean nucleon charge     = zbar
 c..declare
       integer          i,ionmax
       double precision xmass(ionmax),aion(ionmax),zion(ionmax),
-     1                 ymass(ionmax),abar,zbar,zbarxx,ytot1
+     1                 ymass(ionmax),abar,zbar,zbarxx,ytot1,xtot
 
 
       zbarxx  = 0.0d0
       ytot1   = 0.0d0
+      xtot    = 0.0d0
       do i=1,ionmax
        ymass(i) = xmass(i)/aion(i)
        ytot1    = ytot1 + ymass(i)
        zbarxx   = zbarxx + zion(i) * ymass(i)
+       xtot     = xtot + xmass(i)
       enddo
-      abar   = 1.0d0/ytot1
-      zbar   = zbarxx * abar
+C 11/10/26 KC via Claude
+C code changed to divide by the sum of the mass fractions given, so that
+C abar and zbar are the means over those species even if it is not one.
+      abar   = xtot/ytot1
+      zbar   = zbarxx/ytot1
       return
       end
