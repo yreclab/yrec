@@ -61,6 +61,10 @@ C explicit declarations.
      *       HT,OMEGA,OMEGAL,PMAX1,PMAX2,PMAX3,PMAX4,PMAX5,PS,QIW,R0,RS,
      *       SJTOT,SKEROT,SUMJ,SUMKE,TEFFL,TESTP,WLBOT,WLTOP,WMID,X,
      *       XTAB,Y,Y2,YTAB
+C 11/10/26 KC via Claude
+C code changed to declare the scale height and radius used to find
+C the base of the envelope overshoot.
+      REAL*8 PSCALD,ROS
       INTEGER I,I0,ID,IEND,IFLAG,IIFLG,IM,ISTORE,IXFLAG,IXX,J,JBEG,
      *       JCORE,JEND,JENV,JFINE,JJ,JOS,JPREV,JXBEG,K,KHI,KLO,M,
      *       MINMIN,MM,MNEW,MODEL,MRZONE,MXZONE,NFLAG,NN,NP,NPT,NRZONE,
@@ -249,8 +253,16 @@ C  LOCATE BASE OF OVERSHOOT REGION IF APPLICABLE.
           I = JENV
           JOS = JENV
        ELSE
+C 11/10/26 KC via Claude
+C code changed to find the base of the overshoot region as OVERSH sets
+C it: the first point more than ALPHAE pressure scale heights (from
+C HSUBP, at the base of the convection zone) below JENV in radius,
+C not ALPHAE in log P.
+          CALL HSUBP(HCOMP,HD,HP,HR,HS,HT,JENV,PSCALD)
+          ROS = DEXP(CLN*HR(JENV)) - ALPHAE*PSCALD
           DO 191 JOS = JENV-1,1,-1
-             IF(HP(JOS)-HP(JENV).GT.ALPHAE)GOTO 193
+C            IF(HP(JOS)-HP(JENV).GT.ALPHAE)GOTO 193
+             IF(DEXP(CLN*HR(JOS)).LT.ROS)GOTO 193
   191       CONTINUE
   193       JOS = JOS + 1
           DELP = HP(JOS)-HP(JENV)
