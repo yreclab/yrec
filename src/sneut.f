@@ -121,8 +121,10 @@ c..propagate through the routine. cv and ca are the vector and axial currents.
      5                  cap    = 1.0d0 - ca,
      6                  tfac1  = cv*cv + ca*ca +
      7                           (xnufam-1.0d0) * (cvp*cvp+cap*cap),
+c 11/09/26 KC via Claude
+c code changed to square cap in tfac2, as in tfac1 and C- of Itoh et al.
      8                  tfac2  = cv*cv - ca*ca +
-     9                           (xnufam-1.0d0) * (cvp*cvp - cap-cap),
+     9                           (xnufam-1.0d0) * (cvp*cvp - cap*cap),
      &                  tfac3  = tfac2/tfac1,
      1                  tfac4  = 0.5d0 * tfac1,
      2                  tfac5  = 0.5d0 * tfac2,
