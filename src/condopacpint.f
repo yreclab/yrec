@@ -74,7 +74,12 @@ C          QODC = CONDL * (WtH1*QODCX + WtHe4*QODCY + WtOx*QODCZ)
 c           QODC = 2D0 * CONDL / ( 1D0 + X ) *
 c     *          (X*CONDX*QODCX +.5D0*Y*CONDY*QODCY +.5D0*Z*COBDZ*QODCZ)
 
-            QOTC = CONDL * (WtH1*QODCX + WtHe4*QODCY + WtOx*QODCZ)
+C 11/09/26 KC via Claude
+C code changed to take the temperature derivatives QOTCX, QOTCY and
+C QOTCZ, weighted as the density derivatives are.
+C           QOTC = CONDL * (WtH1*QODCX + WtHe4*QODCY + WtOx*QODCZ)
+            QOTC = 10.0D0**CONDL*(WtH1*CONDX*QOTCX + WtHe4*CONDY*QOTCY
+     *             + WtOx*CONDZ*QOTCZ)
 c           QOTC = 2D0 * CONDL / ( 1D0 + X ) *
 c     *          (X*CONDX*QOTCX +.5D0*Y*CONDY*QOTCY +.5D0*Z*CONDZ*QOTCZ)
 
