@@ -268,6 +268,10 @@ C ALMOST ZERO TIMESTEP FROM ROUNDOFF ERROR
       ENDIF
 C COPY OVER PRIOR THETA(TIME) TERM TO TEMPORARY SLOT
 C FOR USE IN THE ADVECTION/DIFFUSION TREATMENT OF MAEDER&ZAHN 1998
+C 11/09/26 KC via Claude
+C code changed to store theta and the rotation at the end of each
+C completed substep, from OMEGAM, for the next substep; the ELSE
+C branch that recomputed them from OMEGA is removed.
       IF(LFIRSTIT)THEN
          THP(1) = THO(1)
          WMST(1) = WOLD(1)
@@ -275,17 +279,6 @@ C FOR USE IN THE ADVECTION/DIFFUSION TREATMENT OF MAEDER&ZAHN 1998
             QWRMST(I) = QWRST(I)
             THP(I) = THO(I)
             WMST(I) = WOLD(I)
-         END DO
-C RECOMPUTE THETA
-      ELSE
-         WMST(1) = OMEGA(1)
-         DO I = 2,M
-            WMID = 0.5D0*(OMEGA(I)+OMEGA(I-1))
-            DR = 10.0D0**HRM(I)-10.0D0**HRM(I-1)
-            QW = (OMEGA(I)-OMEGA(I-1))/DR
-            THP(I) = THM(I)*WMID*QW
-            QWRMST(I) = QW
-            WMST(I) = OMEGA(I)
          END DO
       ENDIF
       FX = SUMDT/DELTS
@@ -363,6 +356,15 @@ C  TO THE VALUES THEY HAD PRIOR TO THE START OF THE STEP.
    80       CONTINUE
             GOTO 40
          ENDIF
+         WMST(1) = OMEGAM(1)
+         DO I = 2,M
+            WMID = 0.5D0*(OMEGAM(I)+OMEGAM(I-1))
+            DR = 10.0D0**HRM(I)-10.0D0**HRM(I-1)
+            QW = (OMEGAM(I)-OMEGAM(I-1))/DR
+            THP(I) = THM(I)*WMID*QW
+            QWRMST(I) = QW
+            WMST(I) = OMEGAM(I)
+         END DO
       ENDIF
 C MHP 05/02 TAKEN OUT OF LOOP SO THAT NUCLEAR BURNING
 C IS ACCOUNTED FOR IN MODELS THAT ARE FULLY CONVECTIVE
