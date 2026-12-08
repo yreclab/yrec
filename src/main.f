@@ -341,6 +341,14 @@ C
      1 HR6(JSON),HR7(JSON),HR8(JSON),HR9(JSON),HR10(JSON),HR11(JSON),
      2 HR12(JSON),HR13(JSON),HF1(JSON),HF2(JSON)
       DIMENSION MXZONE(12,2),MXZON0(12,2),MRZONE(13,2)
+C 12/07/26 KC via Claude
+C code changed to keep the model at the start of each time step, so
+C that a step that fails to converge can be retried (label 15).  The
+C saved copies are kept in STEPSAVE (stepsave.f), except those of
+C LSOUND and LPULSE, declared here.
+      INTEGER NCUT,NCUTMX
+      PARAMETER (NCUTMX = 5)
+      LOGICAL*4 LSOUNDSV,LPULSESV
 C 9/24/26 MHP via Claude
 C code changed to remove the Monte Carlo option
       SAVE
@@ -657,6 +665,12 @@ C Also, save model structure.
 
 C JVS end
 C
+C 12/07/26 KC via Claude
+C code changed to keep the end-of-card flags as they are before the step
+C is found to land on ENDAGE: a retried step, at a smaller time step,
+C no longer lands there.
+         LSOUNDSV = LSOUND
+         LPULSESV = LPULSE
 C DBG PULSE:  if endage reached then set LPULSE to LSAVPU
 C MHP 10/24 GENERALIZE CHECK
          IF(LENDAG(NK).AND.ENDAGE(NK).GT.0.0D0. AND.
@@ -676,8 +690,44 @@ C MHP 8/25 changed to add file names as declared variables
      *       FPENV,FPMOD,DAGE)
           ENDIF
 
+C 12/07/26 KC via Claude
+C code changed to save the model at the start of the step, in STEPSAVE,
+C which also restores it at label 15.
+            NCUT = 0
+            CALL STEPSAVE(.FALSE.,
+     *       HCOMP,HD,HG,HI,HJM,HKEROT,HKEROTO,HL,HP,HPP,HR,HS,HS1,HS2,
+     *       HT,HTT,HHC,OMEGA,QIW,R0,ETA2,FP,FT,CFENV,TLUMX,TRIL,TRIT,
+     *       PS,TS,RS,ESTORE,V,BL,DAGE,DDAGE,DELTS,DELTS0,DELTSH,FTRI,
+     *       HSTOT,SJTOT,SKEROT,SMASS,TEFFL,VEL,SENVOLD,MXZONE,MXZON0,
+     *       MRZONE,ISTORE,JCORE,JENV,M,MODEL,NZONE,NRZONE,JXBEG,JXEND,
+     *       JXMID,LC,LNEW,LSHELL,LRESET)
 C STARIN called here for timestep cutting
-   15       IF(LARGE) THEN
+C 12/07/26 KC via Claude
+C code changed to cut the time step, as this comment says: a step that
+C fails to converge is retried from the saved model, with the time
+C step halved at each retry, up to NCUTMX times; only then does STARIN
+C stop the run.  A step that does not age the model (LAGE false) is
+C not retried, since its solve would be the same.
+C  15       IF(LARGE) THEN
+   15       IF(LARGE .AND. LAGE .AND. NCUT.LT.NCUTMX) THEN
+               CALL STEPSAVE(.TRUE.,
+     *       HCOMP,HD,HG,HI,HJM,HKEROT,HKEROTO,HL,HP,HPP,HR,HS,HS1,HS2,
+     *       HT,HTT,HHC,OMEGA,QIW,R0,ETA2,FP,FT,CFENV,TLUMX,TRIL,TRIT,
+     *       PS,TS,RS,ESTORE,V,BL,DAGE,DDAGE,DELTS,DELTS0,DELTSH,FTRI,
+     *       HSTOT,SJTOT,SKEROT,SMASS,TEFFL,VEL,SENVOLD,MXZONE,MXZON0,
+     *       MRZONE,ISTORE,JCORE,JENV,M,MODEL,NZONE,NRZONE,JXBEG,JXEND,
+     *       JXMID,LC,LNEW,LSHELL,LRESET)
+               LSOUND = LSOUNDSV
+               LPULSE = LPULSESV
+               NCUT = NCUT + 1
+               DELTS = DELTS*0.5D0**NCUT
+               DELTSH = DABS(DELTS)
+               WRITE(ISHORT,16) MODEL+1,NCUT,DELTS/CSECYR
+ 16            FORMAT(' MODEL',I7,' FAILED TO CONVERGE; RETRY',I2,
+     *                ' WITH TIME STEP',1PE12.4,' YR')
+               LARGE = .FALSE.
+            ENDIF
+            IF(LARGE) THEN
 C              CALL STARIN(BL,CFENV,DAGE,DDAGE,DELTS,DELTSH,DELTS0,ETA2,  ! KC 2025-05-31
              CALL STARIN(BL,CFENV,DAGE,DDAGE,DELTS,DELTSH,ETA2,
      *          FP,FT,FTRI,HCOMP,HD,HI,HJM,HKEROT,HL,HP,HR,HS,HS1,HS2,
