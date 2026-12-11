@@ -1481,10 +1481,14 @@ C WHERE THE ELEMENTS MASS,X,Z,CORE MASS ARE STORED IN ORDER
   550          FORMAT(/1X,'RUN #',I3,
      1         '   RESCALE & EVOLVE THE INPUT MODEL: "FIRST MODEL".')
             ELSE
-               WRITE(IOWR,451) NKIND
-               WRITE(ISHORT,451) NKIND
-C   551          FORMAT(/1X,'RUN #',I3,
-C      1         '   RESCALE & EVOLVE THE PREVIOUS RUN''S LAST MODEL.')
+C 11/09/26 KC via Claude
+C code changed to print the rescale-and-evolve message, format 551.
+C              WRITE(IOWR,451) NKIND
+C              WRITE(ISHORT,451) NKIND
+               WRITE(IOWR,551) NKIND
+               WRITE(ISHORT,551) NKIND
+  551          FORMAT(/1X,'RUN #',I3,
+     1         '   RESCALE & EVOLVE THE PREVIOUS RUN''S LAST MODEL.')
             END IF
             WRITE(IOWR,452) NMODLS(NKIND),(RESCAL(I,NKIND),I = 1,4)
             WRITE(ISHORT,452) NMODLS(NKIND),
@@ -1510,7 +1514,7 @@ C explicit declarations.
       CHARACTER*256 PHOLDERS(NUM_ENVVARS)
       CHARACTER*256 DEFAULTS(NUM_ENVVARS)
       CHARACTER*256 PHOLDER
-      INTEGER STLEN1, STLEN2, PH_LEN, DEF_LEN
+      INTEGER STLEN1, STLEN2, PH_LEN, DEF_LEN, NEWLEN
 C Each placeholder (env var name enclosed in curly braces) to be
 C supported for expansion in namelists, along with default value in the
 C case where the var is not defined in the execution environment.
@@ -1534,6 +1538,19 @@ C parameter NUM_ENVVARS, above.
             CALL getenv(PHOLDER(2:PH_LEN-1), TEMP)
             STLEN1 = LEN_TRIM(TEMP)
             STLEN2 = LEN_TRIM(NML_VAR)
+C 11/10/26 KC via Claude
+C code changed to stop when the expanded path does not fit in the 256
+C characters of the name (or the variable itself fills them); it was
+C cut short silently, and the run wrote to the shortened names.
+            NEWLEN = DEF_LEN+STLEN2-PH_LEN
+            IF (STLEN1 .NE. 0) NEWLEN = STLEN1+STLEN2-PH_LEN
+            IF (NEWLEN .GT. LEN(NML_VAR) .OR.
+     *          STLEN1 .EQ. LEN(TEMP)) THEN
+               WRITE(*,*) 'EXPAND_VALUE: the path ', NML_VAR(1:STLEN2),
+     *              ' expands to more than ', LEN(NML_VAR),
+     *              ' characters'
+               STOP 3
+            END IF
             IF (STLEN1 .NE. 0) THEN     ! If env var set
                 TEMP(STLEN1+1:STLEN1+STLEN2-PH_LEN) = NML_VAR(PH_LEN+1:STLEN2)
                 !print *,"Override: ",TEMP(1:LEN_TRIM(TEMP))

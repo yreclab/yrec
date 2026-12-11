@@ -61,5 +61,10 @@ C which checked for it, was removed; it is in git history before this date.
       INTEGER*4 :: IRESCA(50)
       LOGICAL*4 :: LENDAG(50)
       LOGICAL*4 :: LSETDT(50)
+C 12/07/26 KC via Claude
+C code changed to add LPLAST, set by the run loop around its call to
+C WRTOUT: true when the model is the last of the last run, by the
+C loop's own stop tests, so that WRTMOD writes the pulsation model once.
+      LOGICAL*4 :: LPLAST = .FALSE.
 
       END MODULE RUNLOOP_MOD

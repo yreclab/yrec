@@ -114,9 +114,13 @@ C write out the basic info
             WRITE(ISTOR,62,ADVANCE='no') MODEL,I,HS(I),HR(I),HL(I),HP(I),
      *         HT(I),HD(I),OMEGA(I),LC(I),.TRUE.,.FALSE.,.FALSE.,(HCOMP(J,I),J=1,15)
 C write out additional physics if desired
+C 11/09/26 KC via Claude
+C code changed to write the interior's BETA, SBETA, in place of the
+C envelope's EBETAS.
             WRITE(ISTOR,63,ADVANCE='no') SO(I),SG,SDEL(1,I),SDEL(2,I),
      *           SDEL(3,I),SVEL(I),GAM1(I),SFXION(1,I),SFXION(2,I),SFXION(3,I),
-     *           EBETAS(I),SETA(I),(SEG(K,I),K=1,5),SESUM(I),SEG(6,I),SEG(7,I),
+C    *           EBETAS(I),SETA(I),(SEG(K,I),K=1,5),SESUM(I),SEG(6,I),SEG(7,I),
+     *           SBETA(I),SETA(I),(SEG(K,I),K=1,5),SESUM(I),SEG(6,I),SEG(7,I),
      *           SCP(I),PQDT(I)
 C write out additional rotation info if rotation is on
             IF(LROT)THEN
@@ -221,6 +225,9 @@ C this read ENVR(0).
             DO I=NUMATM,1,-1
 C write out the basic info. Omega and abundances take value of last interior point.
             RAD = DLOG10(DEXP(CLN*RBASE) + ATMOR(I))
+C 11/09/26 KC via Claude
+C code changed to compute the gravity at each atmosphere point.
+            SG = DEXP(CLN*(CGL + HSTOT - 2.0D0*RAD))
             WRITE(ISTOR,62,ADVANCE='no') MODEL,NUMATM-I+M+NUMENV,HSTOT,RAD,B,
      *      ATMOP(I),ATMOT(I),ATMOD(I),OMEGA(M),
      *      .FALSE.,.FALSE.,.FALSE.,.TRUE.,(HCOMP(J,M),J=1,15)

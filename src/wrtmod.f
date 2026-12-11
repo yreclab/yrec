@@ -39,6 +39,9 @@ C code changed to convert COMMON/CONSTANTS/ into CONSTANTS_MOD.
 C 10/14/26 MHP via Claude
 C code changed to convert COMMON/IOUNITS/ into IOUNITS_MOD.
       USE IOUNITS_MOD
+C 12/07/26 KC via Claude
+C code changed to read LPLAST from RUNLOOP_MOD.
+      USE RUNLOOP_MOD
 C 10/20/26 MHP via Claude
 C code changed to replace implicit typing with IMPLICIT NONE and
 C explicit declarations.
@@ -122,14 +125,14 @@ C 10/13/26 MHP via Claude: removed the unused COMMON/QUADD/ declaration
 C (no member referenced here; residue of the obsolete-option removals).
 C G Somers END
 
+C 11/09/26 KC via Claude
+C code changed to comment out the two debugging prints of LSOUND.
       SAVE
 
-         print*,'wrtmod LSOUND 1: ',LSOUND
-
+C        print*,'wrtmod LSOUND 1: ',LSOUND
       IF(LSOUND)THEN
 
-         print*,'wrtmod LSOUND 2: ',LSOUND
-
+C        print*,'wrtmod LSOUND 2: ',LSOUND
 CFD 10/09 Add an extra output to plot the sound speed profile easyly
 C 9/25/26 MHP via Claude
 C code changed to use the managed ISOUND unit (opened once in PARMIN
@@ -165,7 +168,10 @@ C  DERIVATIVES OF DP/DR, DRHO/DR
               QPR1 = EXP(CLN*(CGL+HS(I)+HD(I)-2.0D0*HR(I)))
               QDR1 = EXP(CLN*(HD(I)-HP(I)))*PQDP(I)*QPR1
               QPR2 = EXP(CLN*(CGL+HS(I+1)+HD(I+1)-2.0D0*HR(I+1)))
-              QDR2 = EXP(CLN*(HD(I+1)-HP(I+1)))*PQDP(I+1)*QPR1
+C 11/09/26 KC via Claude
+C code changed to use QPR2, the term at shell I+1, in QDR2.
+C             QDR2 = EXP(CLN*(HD(I+1)-HP(I+1)))*PQDP(I+1)*QPR1
+              QDR2 = EXP(CLN*(HD(I+1)-HP(I+1)))*PQDP(I+1)*QPR2
               QQPR = (QPR1-QPR2)/DIVP
               QQDR = (QDR1-QDR2)/DIVR
               WRITE(IMODPT,124)RMID/CRSUN,QPR1,QDR1,QQPR,QQDR
@@ -247,8 +253,21 @@ C
 C G Somers 11/14 LJOUT (rotation info) block deleted.
 C
       FSI = DEXP(-CLN*STOTAL)
+C 12/07/26 KC via Claude
+C code changed to write the pulsation model once, for the last model of
+C the last run (LPLAST), with every shell: IDM and ID were never set,
+C so each model's header gave 0 shells and none followed.  The envelope
+C and atmosphere pulsation output above is unchanged.
+      IDM = 0
+      IF(LPULSE .AND. LPLAST) THEN
+         IDM = M
+         DO J = 1,M
+            ID(J) = J
+         ENDDO
+      ENDIF
 C DBG PULSE: WRITE HEADER INFORMATION FOR PULSE MODEL
-      IF(LPULSE) THEN
+C     IF(LPULSE) THEN
+      IF(LPULSE .AND. LPLAST) THEN
          RSURFL = 0.5D0*(BL - C4PIL - CSIGL - 4.0D0*TEFFL + CLSUNL)
          TEMPR = RSURFL - CRSUNL
          QSMASS = XMSOL

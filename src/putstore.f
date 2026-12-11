@@ -48,6 +48,10 @@ C explicit declarations.
       REAL*8 A,BL,CCCMAX,CFENV,CG,CMIXL,DAGE,DDAGE,DUMA,ETA2,FM,FP,FT,
      *       FTRI,HCOMP,HD,HI,HJM,HL,HP,HR,HS,HS1,HSTOT,HT,OMEGA,PS,R0,
      *       RPOLEQ,RS,SG,SMASS,TEFFL,TLUMX,TRIL,TRIT,TS,VTOT,XMSOL
+C 12/07/26 KC via Claude
+C code changed to convert a copy of TLUMX, so that the caller's
+C luminosities stay in solar units, as in PUTMODEL2.
+      REAL*8 TLUMXO(7)
       INTEGER I,I0,ID,IDM,II,J,JCORE,JENV,JXBEG,JXEND,K,M,MODEL
       LOGICAL*4 LC,LSHELL
 
@@ -142,6 +146,10 @@ C Determine atmosphere flag, ATM
          ATM='KUR '
       ELSEIF (KTTAU .EQ. 4) THEN
          ATM='ALL '
+C 11/09/26 KC via Claude
+C code changed to label the Kurucz/Castelli atmosphere, as WRTLST does.
+      ELSEIF (KTTAU .EQ. 5) THEN
+         ATM='K/C '
       ENDIF
 C Determine equation of state flag, EOS
       EOS='SAHA  '
@@ -242,12 +250,17 @@ C comparing to 10**20, if smaller, multiply by CLSUN
 
       CCCMAX = DMAX1(TLUMX(1),TLUMX(2),TLUMX(3),TLUMX(4),TLUMX(5),
      *     DABS(TLUMX(6)),TLUMX(7))
+      DO J = 1,7
+         TLUMXO(J) = TLUMX(J)
+      ENDDO
       IF(CCCMAX.LE.1.0D20) THEN
        DO J = 1,7
-          TLUMX(J) = TLUMX(J) * CLSUN
+C         TLUMX(J) = TLUMX(J) * CLSUN
+          TLUMXO(J) = TLUMX(J) * CLSUN
          ENDDO
       ENDIF
-      WRITE(ISTOR,40) (TLUMX(J),J=1,7)
+C     WRITE(ISTOR,40) (TLUMX(J),J=1,7)
+      WRITE(ISTOR,40) (TLUMXO(J),J=1,7)
    40 FORMAT('TLUMX',5X,1P7E17.9)
 
 C write ENVELOPE DATA
@@ -272,7 +285,11 @@ C write column headings for all per shell information
      1'    O17             O18             H2              Li6             Li7',
      1'             Be9           OPAC       GRAV        DELR        DEL      ',
      1'   DELA       V_CONV     GAM1      HII     HEII     HEIII    BETA      ',
-     1'ETA       PPI         PPII       PPIII        CNO         3HE         ',
+C 11/09/26 KC via Claude
+C code changed to name the fifth energy column for the triple-alpha
+C term it holds, as FORMAT 1014 does.
+C    1'ETA       PPI         PPII       PPIII        CNO         3HE         ',
+     1'ETA       PPI         PPII       PPIII        CNO         3ALPHA      ',
      1'E_NUC        E_NEU       E_GRAV          A           RP/RE           FP',
      1'            FT           J/M          MOMENT        DEL_KE       V_ES ',
      1'      V_GSF      V_SS       VTOT   ',/)
