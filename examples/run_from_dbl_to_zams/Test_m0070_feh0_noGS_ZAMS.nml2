@@ -55,7 +55,7 @@
 ! Convective mixing parameters
  LSEMIC = .FALSE. ! Include semi-convection (t/f). Ensure that this is on for core He-burning models.
  DPENV = 1.0 ! Full mixing from center to fractional depth in mass. Not a standard option.
- LOVSTC = .FALSE. ! Include core overshoot (t/f). Note: unless LOVAD=T, this is overmixing only, and does not impact the thermal structure
+ LOVSTC = .TRUE. ! Include core overshoot (t/f). Note: unless LOVAD=T, this is overmixing only, and does not impact the thermal structure
  ALPHAC = 0.2 ! Core overshoot in Hp
  LOVMAX = .TRUE. ! Alternative test (only checked if LOVSTC = T) to avoid pathologies in overshoot of small cores.
  BETAC = 0.15 ! Alternative test - maximum overshoot in fraction of physical size of core
