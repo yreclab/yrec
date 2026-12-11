@@ -56,6 +56,7 @@ Status as of 2026-12-11.
 | 43 | Solar log L noise floor of 1-3e-5 | documented; limits calibration precision |
 | 44 | Semiconvection cannot be combined with any overshoot | open; potential code change flagged by MHP |
 | 45 | `allardscv_15Gyr` barely converges at 0.51 Myr | open; passes here, fails with FMA rounding (Apple Silicon) |
+| 46 | `NaN` in EOS warning text fails two cases under the issue 30 rule | open; both cases held with old references |
 
 ## Status of the original tasks
 
@@ -3140,4 +3141,45 @@ step's Newton iterations (or merge zones separated by a few shells), and
 damp the rezoning in this phase. A reproducer: build with
 `make GNU_REL_FFLAGS="-O3 -mfma -ffp-contract=fast"` and run the deck;
 it fails in about 10 s.
+
+## 46. `NaN` in EOS warning text fails two cases under the issue 30 rule
+
+**Status: open (2026-12-11).** Both cases are held with their old
+references.
+
+Since issue 30, `filevals_differ` treats any non-finite token as a
+difference, even against an identical reference. Two cases now print
+the word `NaN` in an EOS warning in `.short`, so they fail even when
+their output matches the reference byte for byte:
+
+    -----EQUATION OF STATE GAVE NaN AT SHELL ...
+
+In both cases the `NaN` comes from a trial iterate that is then
+rejected and retried. No `NaN` reaches `.track`, `.store` or `.last`.
+Neither case's old reference (2026-12-11 backup) contained `NaN`.
+
+- `examples/run_from_zahb_to_tahb/ZAHB_m0p7feh+0p0_diffcal_TAHB`: at
+  model 1145 a non-converging iterate drives the outer shells to
+  negative radiation beta (EQSTAT2 "BETA is negative", EQRELV no
+  convergence, then a Saha failure). The EOS returns `NaN` at shells 3256
+  and 3289 (log T 5.99/5.92). The timestep retry recovers, and the run
+  finishes normally with 1889 track rows against 1721 in the old
+  reference. The longer run comes from the opacity-table fix (78309dd,
+  as for the other HB cases); the retry is from the kc-step-retry change
+  (PR #78).
+- `testsuite/Test_m0p03feh+0p0GS98_allard_15Gyr`: a crash-extent case
+  (issues 33, 41). Its final retries before the expected STARIN
+  convergence stop give `NaN` at shell 1 with log P and log T far out of
+  range (`**********`, then -630/-229). The retry at model 264 reports a
+  timestep of 7.5e9 yr, which is suspicious for a retry and worth
+  checking.
+
+Possible fixes: have the harness ignore the EOS warning line (an
+ignore rule, like the existing ones in `iter_compared_lines`), or have
+the EOS warning print the failing quantities without the literal token
+`NaN`. A third option is to reject the iterate before the EOS is called
+with a negative gas pressure. Deciding this is MHP's call.
+
+`Test_m0p3feh+0p0GS98_yaleeos_ZAMS` (issue 31) is the other case that
+fails on `NaN`, but there the `NaN` is in the model data itself (`.store`).
 
