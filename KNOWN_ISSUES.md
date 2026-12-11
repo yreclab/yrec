@@ -7,7 +7,7 @@ the record of why the code is the way it is.
 
 ## Index
 
-Status as of 2026-10-29.
+Status as of 2026-12-11.
 
 | # | issue | status |
 |---|---|---|
@@ -54,6 +54,8 @@ Status as of 2026-10-29.
 | 41 | Period-2 limit cycle in the Newton corrections | open; worked around per deck by relaxing `HTOLER` |
 | 42 | Solid-body rotation raises the convergence floor | open, unexplained; worked around in one deck |
 | 43 | Solar log L noise floor of 1-3e-5 | documented; limits calibration precision |
+| 44 | Semiconvection cannot be combined with any overshoot | open; potential code change flagged by MHP |
+| 45 | `allardscv_15Gyr` barely converges at 0.51 Myr | open; passes here, fails with FMA rounding (Apple Silicon) |
 
 ## Status of the original tasks
 
@@ -3081,3 +3083,61 @@ the decks says it should be on for core He burning.
 **Possible change:** run SCONVEC on the Schwarzschild edges (CONVEC's
 `MXZON0`), apply core overshoot beyond the semiconvective region, and
 allow envelope overshoot alongside semiconvection.
+
+---
+
+## 45. `Test_m0p08feh+0p0GS98_allardscv_15Gyr` barely converges at 0.51 Myr
+
+**Status:** open, recorded 2026-12-11. The case passes on the Linux
+reference machine (gfortran 7.2, `-O3`) and its reference was rebaselined
+from that run.
+
+**Observed.** On MHP's Mac (Apple Silicon, gfortran, development branch)
+the run stopped early. Setting `LNumDeriv = .TRUE.` there let it run to
+15 Gyr. On Linux the same code runs to 15 Gyr (776 models) with analytic
+derivatives and no step retries.
+
+**Reproduced with fused multiply-add.** Apple Silicon gfortran contracts
+`a*b+c` into FMA instructions; the x86-64 `-O3` build does not. Building
+on Linux with `-O3 -mfma -ffp-contract=fast` reproduces the failure:
+
+| build | result |
+|---|---|
+| 7be4133, `-O3` | 15 Gyr, 772 models |
+| 7be4133, FMA | 15 Gyr, 780 models |
+| 90ffb39, `-O3` | 15 Gyr, 776 models |
+| 90ffb39, FMA | stops at model ~121, 0.51 Myr: FAILED TO CONVERGE after 5 step retries (PR #78) |
+| 90ffb39, FMA, `LNumDeriv = .TRUE.` | stops at model 139, 0.51 Myr |
+
+**No single commit is the cause.** `git bisect` over PR #76 with FMA
+builds blames `04e55c4` (`sneut.f`: `cap-cap` -> `cap*cap` in `tfac2`),
+which changes the plasma-neutrino coefficient. Neutrino losses are
+negligible in a 0.08 Msun star at 0.5 Myr, so that commit only perturbs
+the rounding. The case sits on a knife edge: FMA, numerical derivatives
+and an unrelated fix each decide whether it survives, and in opposite
+directions on the two platforms.
+
+**Where it fails.** Late pre-MS contraction, log Teff 3.472, log L
+-1.287. The shell count swings between 1100 and 1460 from model to model
+beforehand. The mixed regions are fragmented (ten zones, e.g.
+`[351-355] [358-365] [383-396] ... [690-692] [695-696] [701-707]`). In the
+failing iterations the largest L correction is 4-6e-3 (tolerance 9e-4)
+and its shell walks inward by one shell per iteration (701, 698, 697, 696,
+... 686) at full step factor: a front moving through the thin radiative
+gaps between those zones, not the sign-flipping cycle of issue 41,
+although it occurs in the same low-mass, log Teff 3.44-3.48 regime.
+
+**Likely cause.** A convective/radiative boundary that moves one shell
+per Newton iteration, so the residual changes discretely every iteration
+(as in issue 41's candidates), together with the mesh rezoning several
+hundred shells per model.
+
+**Not a fix:** `LNumDeriv = .TRUE.` only moves the path; it fails on
+Linux with FMA and is much slower.
+
+**To investigate:** freeze the convective-zone boundaries during a
+step's Newton iterations (or merge zones separated by a few shells), and
+damp the rezoning in this phase. A reproducer: build with
+`make GNU_REL_FFLAGS="-O3 -mfma -ffp-contract=fast"` and run the deck;
+it fails in about 10 s.
+
