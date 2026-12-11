@@ -34,7 +34,12 @@ C done here; see KNOWN_ISSUES.md issue 23.
       INTEGER*4, PARAMETER, PRIVATE :: NUMD = 19
       INTEGER*4, PARAMETER, PRIVATE :: NUMT = 70
       INTEGER*4, PARAMETER, PRIVATE :: NUMX = 10
-      INTEGER*4, PARAMETER, PRIVATE :: NUMXZ = 126
+C 11/09/26 KC via Claude
+C code changed to give every Z ten table slots, so that the X=1-Z
+C tables at Z = 0.06 and 0.08 (slot NZ+10) no longer overwrite the
+C X=0 tables at Z = 0.08 and 0.10.
+C     INTEGER*4, PARAMETER, PRIVATE :: NUMXZ = 126
+      INTEGER*4, PARAMETER, PRIVATE :: NUMXZ = 130
       INTEGER*4, PARAMETER, PRIVATE :: NUMZ = 13
 
       REAL*8    :: TGR(NUMT)
@@ -44,6 +49,8 @@ C done here; see KNOWN_ISSUES.md issue 23.
      *  0.08D0, 0.10D0/)
       REAL*8    :: CAPPA2(NUMXZ,NUMT,NUMD)
       INTEGER*4 :: NUMXM(NUMZ) = (/10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 8/)
-      INTEGER*4 :: NZ(NUMZ) = (/0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 109, 118/)
+C     INTEGER*4 :: NZ(NUMZ) = (/0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 109, 118/)
+      INTEGER*4 :: NZ(NUMZ) = (/0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110,
+     *  120/)
 
       END MODULE LLOT95A_MOD

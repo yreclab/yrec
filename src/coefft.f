@@ -5,7 +5,7 @@ C$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
       SUBROUTINE COEFFT(DELTS,M,HD,HHA,HHB,HHC,HL,HMAX,HP,HPP,HR,HS,HS1,
      *HS2,HT,HTT,HCOMP,LC,TLUMX,LATMO,LDERIV,LMIX,LOCOND,KSAHA,
 C      *MODEL,FP,FT,HKEROT,HKEROTO,JENV,TEFFL)  ! KC 2025-05-31
-     *FP,FT,HKEROT,HKEROTO,JENV,TEFFL,CMIXL)
+     *FP,FT,HKEROT,HKEROTO,JENV,TEFFL,CMIXL,IEOSNAN)
 C 11/02/26 MHP via Claude
 C code changed to make QDT and QDP locals.  EQSTAT sets them at every
 C point before use, so the values passed in from CRRECT were never read.
@@ -65,7 +65,7 @@ C explicit declarations.
      *       QRT0,QT0,QTEMP,QTL0,QTP,QTP0,QTR,QTR0,QTT,QTT0,RL,RMU,SL,
      *       SUM1,T,TEFFL,THL,TIME,TIMEI,TL,TLUMX,VEL,X,XBE9,XC12,XC13,
      *       XH2,XHE3,XLI6,XLI7,XN14,XN15,XO16,XO17,XO18,Y,Z
-      INTEGER IM,IM1,IU,J,JENV,KSAHA,M
+      INTEGER IEOSNAN,IM,IM1,IU,J,JENV,KSAHA,M
       LOGICAL*4 LATMO,LC,LCONV,LDERIV,LMIX,LNTRPY,LOCOND
 C 2/91 MHP FLAG TO TOGGLE BETWEEN OLD/NEW ENERGY GENERATION ROUTINES
 C ADDED (COMMON BLOCK NEWENG).
@@ -171,6 +171,7 @@ c      ENDIF
       DO 10 J = 1,8
        TLUMX(J) = 0.0D0
    10 CONTINUE
+      IEOSNAN = 0
       DO 30 IM = 1,M
 C SET UP LOCAL VARIABLES FOR CALLS TO BASIC PHYSICS ROUTINES
        THL = 0.0D0
@@ -215,6 +216,16 @@ C code changed to remove the MHD equation of state
          CALL EQSTAT(TL,T,PL,P,DL,D,X,Z,BETA,BETAI,BETA14,FXION,RMU,
      *        AMU,EMU,ETA,QDT,QDP,QCP,DELA,QDTT,QDTP,QAT,QAP,QCPT,
      *        QCPP,LDERIV,LATMO,KSAHA)
+C 12/07/26 KC via Claude
+C code changed to end the iteration when the equation of state returns
+C a NaN, at an iterate it cannot evaluate (a shell with no gas pressure,
+C for one): COEFFT returns the shell in IEOSNAN, CRRECT ends the
+C iteration as failed, and MAIN retries the step.  The NaN used to reach
+C TPGRAD, which stops the run (STOP 912).
+         IF(.NOT.(DL.EQ.DL .AND. DELA.EQ.DELA)) THEN
+            IEOSNAN = IM
+            RETURN
+         ENDIF
 C DBG 12/95 GET OPACITY
          CALL GETOPAC(DL, TL, X, Z, O, OL, QOD, QOT, FXION)
          IOVIM = IM

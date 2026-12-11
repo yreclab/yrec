@@ -164,7 +164,10 @@ C  IF THIS OCCURS, TWO CONVECTION ZONES HAVE MERGED.
      *              MXZONE(J+1,2)
    93    FORMAT(2X,'CONVECTION ZONES MERGED DUE TO OVERSHOOT'/2X,
      *          'OLD',2('[',I3,'-',I3,']'),' NEW','[',I3,'-',I3,']')
+C 11/10/26 KC via Claude
+C code changed to keep the higher of the two tops when two zones merge.
          MXZONE(J+1,1) = MXZONE(J,1)
+         MXZONE(J+1,2) = MAX(MXZONE(J,2),MXZONE(J+1,2))
          DO 90 K = J,NZONE-1
             DO 95 J2 = 1,2
                MXZONE(K,J2) = MXZONE(K+1,J2)
