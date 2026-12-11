@@ -893,9 +893,17 @@ C C13(ALPHA,N) O16
       DRATRO(8)=1.0D0+DSCR(8)
       DR1 = CC13*(-2.0D0*T9M23-0.0129D0*T9M13+0.184D0*T9P13)
       DA1 = A1*(CC13*32.329D0*T9M13 - 2.0D0*(T9/1.284D0)**2)
-      DRATT(8) = DSCT(8)+RHO/RATE(8)*(DR1*A1 + R1*DA1 +
+C 11/09/26 KC via Claude
+C code changed to divide the derivative of each bracket by the
+C bracket, not by the rate, and to add the factors T9M32 (reaction 8)
+C and T9M23 (reaction 10) that the rates' terms carry.
+C     DRATT(8) = DSCT(8)+RHO/RATE(8)*(DR1*A1 + R1*DA1 +
+C    *           A2*(9.373D0*T9M1-1.5D0)+A3*(11.873D0*T9M1-1.5D0)+
+C    *           A4*(20.409D0*T9M1-1.5D0)+A5*(29.283D0*T9M1-1.5D0))
+      DRATT(8) = DSCT(8)+(DR1*A1 + R1*DA1 + T9M32*(
      *           A2*(9.373D0*T9M1-1.5D0)+A3*(11.873D0*T9M1-1.5D0)+
-     *           A4*(20.409D0*T9M1-1.5D0)+A5*(29.283D0*T9M1-1.5D0))
+     *           A4*(20.409D0*T9M1-1.5D0)+A5*(29.283D0*T9M1-1.5D0)))
+     *           /(A1*R1+T9M32*(A2+A3+A4+A5))
 C C12(ALPHA,GAMMA)O16
       R1 = 1.0D0/(1.0D0+0.0489D0*T9M23)
       R2 = 1.0D0/(1.0D0+0.2654D0*T9M23)
@@ -906,10 +914,15 @@ C C12(ALPHA,GAMMA)O16
       A5 = 1.43D-2*T9**5*EXP(-15.541D0*T9M1)
       RATE(10) = 1.25388D22*RHO*EXP(UTOT(10))*(A1*(A2+A3)+A4+A5)
       DRATRO(10) = 1.0D0+DSCR(10)
-      DRATT(10) = DSCT(10)+RHO/RATE(10)*(A1*((CC13*32.120D0*T9M13-2.0D0)*
-     *            (A2+A3)+A2*(R1*CC13*0.1956D0-2.0D0*(T9/3.496D0)**2)+A3*
-     *            (CC13*1.0616D0*R2))+A4*(27.499D0*T9M1-1.5D0)+A5*
-     *            (5.0D0+15.541D0*T9M1))
+C     DRATT(10) = DSCT(10)+RHO/RATE(10)*(A1*((CC13*32.120D0*T9M13-2.0D0)*
+C    *            (A2+A3)+A2*(R1*CC13*0.1956D0-2.0D0*(T9/3.496D0)**2)+A3*
+C    *            (CC13*1.0616D0*R2))+A4*(27.499D0*T9M1-1.5D0)+A5*
+C    *            (5.0D0+15.541D0*T9M1))
+      DRATT(10) = DSCT(10)+(A1*((CC13*32.120D0*T9M13-2.0D0)*
+     *            (A2+A3)+A2*(R1*CC13*0.1956D0*T9M23-2.0D0*
+     *            (T9/3.496D0)**2)+A3*(CC13*1.0616D0*R2*T9M23))+
+     *            A4*(27.499D0*T9M1-1.5D0)+A5*(5.0D0+15.541D0*T9M1))
+     *            /(A1*(A2+A3)+A4+A5)
 C N14(ALPHA,GAMMA)F18 + F18=>O18+EPLUS+NU
       R1 = T9M23+0.012D0*T9M13+1.45D0+0.177D0*T9P13+1.97D0*T9P23
      *     +0.406D0*T9
@@ -922,9 +935,12 @@ C N14(ALPHA,GAMMA)F18 + F18=>O18+EPLUS+NU
       DR1 = CC13*(-2.0D0*T9M23-0.012D0*T9M13+0.177D0*T9P13+
      *      3.94D0*T9P23)+0.406D0*T9
       DA1 = A1*(CC13*36.031D0*T9M13-2.0D0*(T9/0.881D0)**2)
-      DRATT(11) = DSCT(11)+RHO/RATE(11)*(DR1*A1+R1*DA1+A2*
+C     DRATT(11) = DSCT(11)+RHO/RATE(11)*(DR1*A1+R1*DA1+A2*
+C    *            (2.798D0*T9M1-1.5D0)+A3*(5.054D0*T9M1-1.5D0)+
+C    *            A4*(12.310D0*T9M1-CC23))
+      DRATT(11) = DSCT(11)+(DR1*A1+R1*DA1+A2*
      *            (2.798D0*T9M1-1.5D0)+A3*(5.054D0*T9M1-1.5D0)+
-     *            A4*(12.310D0*T9M1-CC23))
+     *            A4*(12.310D0*T9M1-CC23))/(A1*R1+A2+A3+A4)
 C TRIPLE ALPHA
       RATE(12) = 1.565315D21*RHO**2*T9M1*T9M2*2.79D-8*
      *           EXP(-4.4027D0*T9M1+UTOT(12))
@@ -1244,16 +1260,25 @@ C routines.  See subroutine NEUTR for complete description.
           CALL NEUTRINO(T,D,X,Y,ZC,ZO,SNU,DSNUDT,DSNUDD)
 
 
+C 11/09/26 KC via Claude
+C code changed to keep the neutrino loss's derivatives absolute,
+C d ENU/d ln T and d ENU/d ln rho, as PEP and PET are.
           ENU = -SNU
-          DSNUDT = -DSNUDT*T/ENU
-          DSNUDD = -DSNUDD*D/ENU
+C         DSNUDT = -DSNUDT*T/ENU
+C         DSNUDD = -DSNUDD*D/ENU
+          DSNUDT = -DSNUDT*T
+          DSNUDD = -DSNUDD*D
 
 
           SUM1 = SUM1 + ENU
 
 
+C 11/09/26 KC via Claude
+C code changed to add the neutrino loss's temperature derivative to
+C PET, not to PEP.
           PEP = PEP + DSNUDD
-          PET = PEP + DSNUDT
+C         PET = PEP + DSNUDT
+          PET = PET + DSNUDT
 
 
 *****************************************************************
